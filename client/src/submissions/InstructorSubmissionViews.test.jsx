@@ -504,6 +504,7 @@ describe('Ungraded Instructor feedback', () => {
     const user = userEvent.setup()
     renderInstructor(<InstructorSubmissionReview api={activityTransport()} submissions={submissions} />)
     expect(await screen.findByText('Complete · Ungraded')).toBeInTheDocument()
+    expect(screen.queryByText(/Inspect Submitted code and Test results before scoring/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Instructor points')).not.toBeInTheDocument()
     expect(screen.queryByText('Score components')).not.toBeInTheDocument()
     expect(screen.queryByText(/0 \/ 0/)).not.toBeInTheDocument()
@@ -527,6 +528,7 @@ it('starts with the released result and keeps source and diagnostic controls in 
   const submissions = submissionTransport({ getSubmission: vi.fn().mockResolvedValue({ data: released }) })
   renderInstructor(<InstructorSubmissionReview api={activityTransport()} submissions={submissions} />)
   expect(await screen.findByText('92 / 100 points')).toBeVisible()
+  expect(screen.queryByText(/Inspect Submitted code and Test results before scoring/)).not.toBeInTheDocument()
   expect(screen.getByText('Released guidance.')).toBeVisible()
   expect(screen.getByText('Immutable submitted source')).not.toBeVisible()
   expect(screen.queryByRole('button', { name: 'Rerun submitted source' })).not.toBeInTheDocument()
@@ -539,6 +541,16 @@ it('starts with the released result and keeps source and diagnostic controls in 
   expect(screen.getByText('Hidden boundary')).toBeVisible()
   expect(submissions.getSubmission).toHaveBeenCalledTimes(1)
   expect(submissions.createReviewRun).not.toHaveBeenCalled()
+})
+
+it('guides active graded review through evidence, scoring, draft, and release without changing the default section', async () => {
+  renderInstructor(<InstructorSubmissionReview api={activityTransport()} submissions={submissionTransport()} />)
+  const guidance = await screen.findByText(/Inspect Submitted code and Test results before scoring/)
+  expect(guidance).toHaveTextContent('Add scores and feedback, save the review draft, then release the result.')
+  expect(screen.getByRole('tab', { name: 'Review' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: 'Submitted code' })).toBeVisible()
+  expect(screen.getByRole('tab', { name: 'Test results' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Save review draft' })).toBeVisible()
 })
 
 it('explains the automated-score limit and correction-reason requirement, then enables valid input', async () => {
