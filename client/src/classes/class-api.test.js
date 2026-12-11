@@ -77,4 +77,17 @@ describe('class API adapter', () => {
     expect(transport.post).toHaveBeenCalledWith('/class-invitations/invite-2/decline', {}, undefined)
     expect(transport.post.mock.calls.map(([path]) => path).join(' ')).not.toContain(universityEmail)
   })
+
+  it('keeps roster preview, confirmation, and setup reissue in protected request bodies', async () => {
+    const transport = client()
+    const api = createClassApi(transport)
+    const csv = 'fullName,universityEmail\nStudent Example,student@slu.edu.ph'
+    await api.previewStudentRosterCsv('class-1', csv)
+    await api.confirmStudentRosterCsv('class-1', csv, 'a'.repeat(64), 'b'.repeat(64))
+    await api.resendStudentSetup('student-1')
+    expect(transport.post).toHaveBeenNthCalledWith(1, '/classes/class-1/roster-import/preview', { csv }, undefined)
+    expect(transport.post).toHaveBeenNthCalledWith(2, '/classes/class-1/roster-import/confirm', { csv, fingerprint: 'a'.repeat(64), stateFingerprint: 'b'.repeat(64) }, undefined)
+    expect(transport.post).toHaveBeenNthCalledWith(3, '/users/student-1/resend-setup', {}, undefined)
+    expect(transport.post.mock.calls.map(([path]) => path).join(' ')).not.toContain('student@slu.edu.ph')
+  })
 })

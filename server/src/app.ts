@@ -35,6 +35,7 @@ export interface AppDependencies {
     classStaff?: Router
     officialMetadata?: Router
     classInvitationImport?: Router
+    classRosterImport?: Router
     classInvitations?: Router
     activities: Router
     interactiveConsole?: Router
@@ -103,6 +104,7 @@ export function createApp({
     if (featureRouters.classStaff) app.use('/api/v1/classes', featureRouters.classStaff)
     if (featureRouters.officialMetadata) app.use('/api/v1/classes', featureRouters.officialMetadata)
     if (featureRouters.classInvitationImport) app.use('/api/v1/classes', featureRouters.classInvitationImport)
+    if (featureRouters.classRosterImport) app.use('/api/v1/classes', featureRouters.classRosterImport)
     app.use('/api/v1/classes', featureRouters.classes)
     if (featureRouters.courses) app.use('/api/v1/courses', featureRouters.courses)
     if (featureRouters.classInvitations) {

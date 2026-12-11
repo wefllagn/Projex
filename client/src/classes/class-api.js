@@ -52,6 +52,15 @@ export function createClassApi(client = apiClient) {
     confirmStudentInvitationCsv(classId, csv, fingerprint, options) {
       return client.post(`/classes/${classId}/invitations/import/confirm`, { csv, fingerprint }, options)
     },
+    previewStudentRosterCsv(classId, csv, options) {
+      return client.post(`/classes/${classId}/roster-import/preview`, { csv }, options)
+    },
+    confirmStudentRosterCsv(classId, csv, fingerprint, stateFingerprint, options) {
+      return client.post(`/classes/${classId}/roster-import/confirm`, { csv, fingerprint, stateFingerprint }, options)
+    },
+    resendStudentSetup(userId, options) {
+      return client.post(`/users/${userId}/resend-setup`, {}, options)
+    },
     updateClass(classId, input, options) {
       return client.patch(`/classes/${classId}`, input, options)
     },

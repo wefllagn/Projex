@@ -626,7 +626,7 @@ body:has(.projex-academic-shell) .academic-attempt-history .academic-empty-state
 .projex-academic-shell .academic-roster-table > .instructor-table-row--head { min-height: 48px; padding-block: 14px; background: var(--origin-surface, #f7faff); color: var(--origin-muted, #53647d); font-size: 12px; font-weight: 500; text-transform: none; }
 .projex-academic-shell .academic-roster-table .instructor-roster-student { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .projex-academic-shell .academic-roster-table .instructor-roster-student strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.projex-academic-shell .academic-roster-table [data-label="University email"] { overflow-wrap: anywhere; }
+.projex-academic-shell .academic-roster-table [data-label="University email"] { min-width: 0; overflow-wrap: anywhere; }
 .projex-academic-shell .academic-roster-table .academic-member-status { justify-self: start; width: fit-content; min-height: 0; padding: 4px 8px; border-radius: 6px; background: var(--origin-raised, #f0f4fa); color: var(--origin-muted, #53647d); font-size: 12px; font-style: normal; font-weight: 500; text-transform: capitalize; }
 .projex-academic-shell .academic-roster-table .academic-member-status.is-approved { background: var(--origin-positive-soft, #edf8f2); color: var(--origin-positive, #17653c); }
 .projex-academic-shell .academic-roster-table .academic-member-status.is-revision { background: var(--origin-warning-soft, #fff3e9); color: var(--origin-warning, #9c5019); }
@@ -639,7 +639,7 @@ body:has(.projex-academic-shell) .academic-people-invite-dialog { width: min(680
 .academic-people-invite-dialog .class-invitation-lookup > button { min-height: 44px; }
 .academic-invite-empty { margin: 24px 0 0; padding: 16px; border-radius: 8px; background: var(--origin-surface, #f6f9ff); color: var(--origin-muted, #53647d); font-size: 14px; }
 @media(max-width:1200px) {
-  .projex-academic-shell .academic-roster-table > .instructor-table-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 20px; }
+  .projex-academic-shell .academic-roster-table > .instructor-table-row { min-width: 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 20px; }
   .projex-academic-shell .academic-roster-table > .instructor-table-row--head { display: none; }
   .academic-roster-table .instructor-roster-student,.academic-roster-table [data-label="University email"] { grid-column: 1 / -1; }
   .academic-roster-table [data-label]::before { content: attr(data-label); display: block; margin-bottom: 6px; color: var(--origin-muted, #53647d); font-size: 11px; text-transform: none; }

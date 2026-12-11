@@ -44,6 +44,7 @@ import { createClassStaffRouter } from './modules/classes/class-staff.routes.js'
 import { createOfficialMetadataRouter } from './modules/classes/official-metadata.routes.js'
 import { createCourseRouter } from './modules/courses/course.routes.js'
 import { createClassInvitationImportRouter } from './modules/class-invitations/class-invitation-import.routes.js'
+import { createClassRosterImportRouter } from './modules/class-invitations/class-roster-import.routes.js'
 import { createClassesRouter } from './modules/classes/classes.routes.js'
 import { createPrismaClassMemberRepository } from './modules/class-members/class-member.repository.js'
 import { createClassMemberService } from './modules/class-members/class-member.service.js'
@@ -312,6 +313,7 @@ async function bootstrap(): Promise<void> {
       classStaff: createClassStaffRouter({ prisma, requireAuthentication, requireCsrf }),
       officialMetadata: createOfficialMetadataRouter({ prisma, requireAuthentication, requireCsrf }),
       classInvitationImport: createClassInvitationImportRouter({ prisma, requireAuthentication, requireCsrf }),
+      classRosterImport: createClassRosterImportRouter({ prisma, tokenService, emailClient, logger, frontendOrigin: env.frontendOrigin, setupTokenTtlHours: env.accountSetupTokenTtlHours, requireAuthentication, requireCsrf }),
       courses: createCourseRouter({ prisma, requireAuthentication, requireCsrf }),
       classInvitations: createClassInvitationRouter({
         service: classInvitationService,

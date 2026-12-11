@@ -19,6 +19,7 @@ import RequestState from '../components/RequestState.jsx'
 import { WorkHubList } from '../work-hub/WorkHubViews.jsx'
 import { InstructorClassInvitationPanel } from '../classes/ClassInvitationViews.jsx'
 import CsvInvitationPanel from '../classes/CsvInvitationPanel.jsx'
+import RosterSetupCsvPanel from '../classes/RosterSetupCsvPanel.jsx'
 import AcademicFields from '../classes/AcademicFields.jsx'
 import { ClassStaffPanel, StaffInvitationsPanel } from '../classes/ClassStaffPanel.jsx'
 import { InstructorActivityEditor, InstructorActivityList } from '../activities/InstructorActivityViews.jsx'
@@ -289,6 +290,7 @@ function InstructorPeoplePage() {
           <div className="academic-people-actions">
             {selectedClass?.instructor?.userId === user.id && <button type="button" className="student-outline-action" onClick={() => setManagingCode(true)}>Manage join code</button>}
             {selectedClass?.status === 'ACTIVE' && <>
+              <RosterSetupCsvPanel key={`roster-${selectedClass.id}`} api={api} classId={selectedClass.id} onCompleted={() => loadRoster(selectedClass.id).catch(setActionError)} />
               <CsvInvitationPanel key={selectedClass.id} api={api} classId={selectedClass.id} />
               <button type="button" className="student-primary-action" onClick={() => setInviting(true)}><ProjexIcon name="people" />Invite students</button>
             </>}
