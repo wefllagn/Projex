@@ -1,5 +1,7 @@
 # Origin Java Submission Tester — Chrome/Opera extension
 
+**New Windows/WSL 2 setup:** [Fresh-machine setup, isolation verification and smoke tests](SETUP_WINDOWS_WSL.md). Follow that guide before loading the unpacked extension on another computer.
+
 This is an **Origin Java Submission Tester Chrome/Opera browser extension integrated with the Google Classroom workflow**, not an official Google Classroom Add-on. It does not read Classroom pages or automatically retrieve submissions. The Instructor downloads Java work using Classroom's normal controls, then manually selects the local file or project folder in the extension's side panel. Local selection does **not** automatically verify that the file or folder came from the selected Classroom submission.
 
 The preview remains local. **Compile & Run** sends selected Java source bytes and hashes, relative paths and an explicit Main class in project mode, and optional stdin to a separately started Origin Java tester. It does not create an Activity, academic submission, attempt, practice record, grade, feedback, Gradebook entry, or Git record. Local approval and a remembered execution credential control access to the tester; they **do not verify Google Instructor identity**. No Google OAuth, Classroom API, or Drive API is used.

@@ -5,9 +5,20 @@ import { verifyJavaContainerHost } from '../infrastructure/java/java-container.j
 import { verifyJavaContainerBoundaries } from '../infrastructure/java/java-isolation-verifier.js'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import path from 'node:path'
 const exec = promisify(execFile)
+function standaloneConfig() {
+  const executable = process.env.JAVA_DOCKER_EXECUTABLE
+  const image = process.env.JAVA_DOCKER_IMAGE
+  const jobRoot = process.env.JAVA_JOB_ROOT
+  if (!executable || !path.isAbsolute(executable) || !image || !/^sha256:[a-f0-9]{64}$/.test(image) ||
+      !jobRoot || !path.isAbsolute(jobRoot)) throw new Error('STANDALONE_JAVA_CONFIG_INVALID')
+  return { javaExecutionMode: 'container', javaDockerExecutable: executable, javaDockerImage: image,
+    javaJobRoot: jobRoot, javaCompileTimeoutMs: 10_000, javaTestTimeoutMs: 3_000,
+    javaOutputLimitBytes: 65_536, javaMemoryLimitMb: 64 }
+}
 async function main() {
-  const env = loadEnv()
+  const env = process.argv.length === 3 && process.argv[2] === '--standalone' ? standaloneConfig() : loadEnv()
   if (env.javaExecutionMode !== 'container') throw new Error('CONTAINER_MODE_REQUIRED')
   const container = { executable: env.javaDockerExecutable, image: env.javaDockerImage }
   await verifyJavaContainerHost(container)

@@ -5,12 +5,14 @@ No API, viewer, or Student-source input. Run as an authorized local Docker opera
 The two image IDs are immutable; changing either requires a fresh review.
 """
 import fcntl
+import argparse
 import json
 import os
 from pathlib import Path
 import secrets
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -18,8 +20,9 @@ import threading
 import time
 import uuid
 
-JAVA_IMAGE = "sha256:bce0fac18571912fd872b1228159d7aa2862523b46e14f2f944fb8e0f1514d30"
-DISPLAY_IMAGE = "sha256:90217bb7a1e6b16c3641188a9d59371167b2e425acb1ca583e210f8ec8021e66"
+JAVA_IMAGE = None
+DISPLAY_IMAGE = None
+HOST_UID = os.getuid() if hasattr(os, "getuid") else 0
 FIXTURE = Path(__file__).resolve().parents[2] / "tests/java/fixtures/GuiGateProbe.java"
 RESULTS = []
 
@@ -46,7 +49,7 @@ def hardened(name, image, memory="256m"):
             f"--memory={memory}", f"--memory-swap={memory}", "--cpus=1",
             "--ulimit=nofile=128:128", "--ulimit=fsize=16777216:16777216",
             "--ulimit=core=0:0", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
-            "--user=65534:65534", "--env=HOME=/tmp", "--env=LANG=C.UTF-8",
+            f"--user={HOST_UID}:{HOST_UID}", "--env=HOME=/tmp", "--env=LANG=C.UTF-8",
             "--log-driver=none", image]
 
 
@@ -56,6 +59,7 @@ def inspect(name):
 
 def host_preflight():
     check("Linux and AppArmor filesystem", sys.platform == "linux" and Path("/sys/kernel/security/apparmor/.load").exists())
+    check("non-root Docker operator", HOST_UID > 0)
     info = json.loads(docker("info", "--format", "{{json .}}").stdout)
     options = info.get("SecurityOptions", [])
     check("Docker Linux, cgroup v2, AppArmor, seccomp", info.get("OSType") == "linux" and
@@ -72,7 +76,7 @@ def inspect_image(image):
 def inspect_boundary(name, display=False):
     data = inspect(name)
     host = data["HostConfig"]
-    check("non-root execution", data["Config"]["User"] == "65534:65534")
+    check("non-root execution", HOST_UID > 0 and data["Config"]["User"] == f"{HOST_UID}:{HOST_UID}")
     check("network isolation", host["NetworkMode"] == "none" and not data["NetworkSettings"].get("Ports"))
     check("read-only protected filesystem", host["ReadonlyRootfs"] is True)
     check("capabilities dropped", "ALL" in host["CapDrop"])
@@ -91,7 +95,7 @@ def inspect_boundary(name, display=False):
 
 def runtime_probe(name):
     script = """set -eu
-test "$(id -u)" = 65534
+test "$(id -u)" = __HOST_UID__
 grep -q '^NoNewPrivs:[[:space:]]*1$' /proc/self/status
 grep -q '^CapEff:[[:space:]]*0000000000000000$' /proc/self/status
 grep -q '^Seccomp:[[:space:]]*2$' /proc/self/status
@@ -108,10 +112,25 @@ test -z "$(env | grep -Ei 'DATABASE|TOKEN|SECRET|PASSWORD|AZURE|GOOGLE' || true)
 test "$(df -B1 --output=size /tmp | tail -1 | tr -d ' ')" -le 33554432
 ! touch /work/cannot-write 2>/dev/null
 test "$(wc -l < /proc/net/route)" = 1
-"""
+""".replace("__HOST_UID__", str(HOST_UID))
     result = docker("exec", name, "sh", "-c", script, ok=False)
     check("live AppArmor/seccomp/caps/cgroups/filesystem/network probe", result.returncode == 0,
           result.stderr.strip()[:150] if result.returncode else "")
+
+
+def prepare_fixture_workspace(root):
+    dirs = {part: root / part for part in ("x11", "viewer", "work")}
+    for directory in dirs.values():
+        directory.mkdir(mode=0o700)
+    source = dirs["work"] / "GuiGateProbe.java"
+    shutil.copyfile(FIXTURE, source)
+    source.chmod(0o600)
+    private = all(path.stat().st_uid == HOST_UID and stat.S_IMODE(path.stat().st_mode) == 0o700
+                  for path in (root, *dirs.values()))
+    check("private operator-owned GUI fixture directories", HOST_UID > 0 and private)
+    check("private operator-owned trusted source", source.stat().st_uid == HOST_UID and
+          stat.S_IMODE(source.stat().st_mode) == 0o600 and source.read_bytes() == FIXTURE.read_bytes())
+    return dirs
 
 
 def main():
@@ -123,12 +142,7 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="origin-gui-gate1-") as root:
             root = Path(root)
-            dirs = {part: root / part for part in ("x11", "viewer", "work")}
-            for directory in dirs.values():
-                directory.mkdir(mode=0o700)
-                os.chown(directory, 65534, 65534)
-            shutil.copyfile(FIXTURE, dirs["work"] / "GuiGateProbe.java")
-            os.chown(dirs["work"] / "GuiGateProbe.java", 65534, 65534)
+            dirs = prepare_fixture_workspace(root)
             key = secrets.token_hex(16)
             xmount = f"type=bind,src={dirs['x11']},dst=/tmp/.X11-unix"
             vmount = f"type=bind,src={dirs['viewer']},dst=/viewer"
@@ -140,16 +154,16 @@ def main():
                    "--cap-drop=ALL", "--security-opt=no-new-privileges",
                    "--security-opt=apparmor=docker-default", "--pids-limit=64",
                    "--memory=256m", "--memory-swap=256m", "--cpus=1",
-                   "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=32m", "--user=65534:65534",
+                   "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=32m", f"--user={HOST_UID}:{HOST_UID}",
                    "--mount", wmount, JAVA_IMAGE, "javac", "-proc:none", "-d", "/work", "/work/GuiGateProbe.java", timeout=45)
             check("trusted Swing fixture compiled", (dirs["work"] / "GuiGateProbe.class").exists())
             auth = "origin-gui-auth-" + uuid.uuid4().hex
             names.append(auth)
-            docker("run", "--rm", "--name", auth, "--hostname=origin-gui-gate1", "--network=none", "--user=65534:65534",
+            docker("run", "--rm", "--name", auth, "--hostname=origin-gui-gate1", "--network=none", f"--user={HOST_UID}:{HOST_UID}",
                    "--mount", xmount, DISPLAY_IMAGE, "xauth", "-f", "/tmp/.X11-unix/.Xauthority",
                    "add", ":99", ".", key)
             check("private X authorization generated", (dirs["x11"] / ".Xauthority").exists())
-            auth_listing = docker("run", "--rm", "--network=none", "--user=65534:65534",
+            auth_listing = docker("run", "--rm", "--network=none", f"--user={HOST_UID}:{HOST_UID}",
                                   "--mount", xmount, DISPLAY_IMAGE, "xauth", "-f",
                                   "/tmp/.X11-unix/.Xauthority", "list").stdout.split()
             print("DIAGNOSTIC Xauth record address=" + (auth_listing[0] if auth_listing else "missing"), flush=True)
@@ -283,6 +297,16 @@ def main():
 
 if __name__ == "__main__":
     try:
+        parser = argparse.ArgumentParser(description="Verify isolated Swing execution with immutable local GUI image IDs")
+        parser.add_argument("--java-image", required=True)
+        parser.add_argument("--display-image", required=True)
+        args = parser.parse_args()
+        import re
+        image_id = re.compile(r"sha256:[a-f0-9]{64}\Z")
+        if not image_id.fullmatch(args.java_image) or not image_id.fullmatch(args.display_image):
+            parser.error("both image IDs must be immutable sha256:<64 lowercase hex> values")
+        JAVA_IMAGE = args.java_image
+        DISPLAY_IMAGE = args.display_image
         main()
     except Exception as error:
         print(f"GUI GATE 1 FAIL: {error}", file=sys.stderr)
