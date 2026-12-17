@@ -25,15 +25,18 @@ export async function createContainerProcess(config: JavaContainerConfig, input:
     executable: config.executable, args: ['start', '--attach', '--interactive', name], remove,
     async finish(interrupted: boolean) {
       let failure: JavaInfrastructureError | null = null
+      let oomKilled = false
       try {
         if (!interrupted) {
           const { stdout } = await command(['inspect', '--format', '{{json .State}}', name])
           const state = JSON.parse(stdout)
           if (state.Running || state.Error || !state.StartedAt || state.StartedAt.startsWith('0001')) throw new Error('Container did not complete normally')
+          oomKilled = state.OOMKilled === true
         }
       } catch { failure = new JavaInfrastructureError('JAVA_CONTAINER_UNAVAILABLE') }
       try { await remove() } catch { failure = new JavaInfrastructureError('JAVA_CONTAINER_CLEANUP_FAILED') }
       if (failure) throw failure
+      return { oomKilled }
     },
   }
 }

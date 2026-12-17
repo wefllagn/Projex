@@ -50,6 +50,7 @@ export interface ProcessResult {
   stderr: string
   timedOut: boolean
   outputLimited: boolean
+  resourceLimited?: boolean
   durationMs: number
 }
 
@@ -157,13 +158,16 @@ async function runProcess(input: {
         if (tail) input.interactive?.onOutput?.(channel, tail)
       }
       if (input.interactive) void terminateProcessTree(child)
-      try { await sandbox?.finish(timedOut || outputLimited || Boolean(input.interactive?.signal.aborted)) } catch (error) { reject(error); return }
+      let resourceLimited = false
+      try { resourceLimited = Boolean((await sandbox?.finish(timedOut || outputLimited || Boolean(input.interactive?.signal.aborted)))?.oomKilled) }
+      catch (error) { reject(error); return }
       resolve({
         exitCode,
         stdout: boundedText(stdout.toString('utf8'), input.outputLimitBytes),
         stderr: boundedText(stderr.toString('utf8'), input.outputLimitBytes),
         timedOut,
         outputLimited,
+        resourceLimited,
         durationMs: Date.now() - started,
       })
     }
@@ -265,6 +269,93 @@ export function createJavaRunner(config: JavaRunnerConfig) {
           args: [`-Xmx${config.memoryLimitMb}m`, '-Xss1m', '-XX:ActiveProcessorCount=1', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-cp', classes, input.entryClassName],
           cwd: directory, timeoutMs: hooks.timeoutMs ?? 90_000, outputLimitBytes: config.outputLimitBytes - Buffer.byteLength(compilation.stdout + compilation.stderr), interactive: hooks })
         return { compilation, execution }
+      } finally {
+        await rm(directory, { recursive: true, force: true })
+      }
+    },
+    async executeProjectInteractive(input: { files: { relativePath: string; source: string }[]; mainClass: string },
+      hooks: InteractiveProcessHooks & { timeoutMs?: number; onPhase: (phase: 'COMPILING' | 'RUNNING') => Promise<void>;
+        onPrepared?: (classesDirectory: string) => Promise<void> }) {
+      await mkdir(root, { recursive: true })
+      const directory = await mkdtemp(path.join(root, 'console-'))
+      if (!isWithin(root, directory)) throw new JavaInfrastructureError('JAVA_TEMP_DIRECTORY_INVALID')
+      try {
+        const sourceRoot = path.join(directory, 'sources')
+        const classes = path.join(directory, 'classes')
+        const checkRoot = path.join(directory, 'entry-check')
+        const checkClasses = path.join(directory, 'entry-check-classes')
+        await Promise.all([mkdir(sourceRoot), mkdir(classes), mkdir(checkRoot), mkdir(checkClasses)])
+        const sourceNames: string[] = []
+        for (const file of input.files) {
+          if (path.isAbsolute(file.relativePath) || file.relativePath.includes('\\') ||
+            file.relativePath.split('/').some(part => !part || part === '.' || part === '..')) {
+            throw new JavaInfrastructureError('JAVA_TEMP_DIRECTORY_INVALID')
+          }
+          const target = path.resolve(sourceRoot, file.relativePath)
+          if (!isWithin(sourceRoot, target)) throw new JavaInfrastructureError('JAVA_TEMP_DIRECTORY_INVALID')
+          await mkdir(path.dirname(target), { recursive: true })
+          await writeFile(target, file.source, { encoding: 'utf8', flag: 'wx' })
+          sourceNames.push(path.relative(directory, target))
+        }
+        sourceNames.sort()
+        await hooks.onPhase('COMPILING')
+        const compilation = await runProcess({ container: config.container, executable: config.javacExecutable,
+          args: ['--release', String(config.release), '-encoding', 'UTF-8', '-d', classes, ...sourceNames],
+          cwd: directory, timeoutMs: config.compileTimeoutMs, outputLimitBytes: config.outputLimitBytes,
+          interactive: { signal: hooks.signal, onOutput: hooks.onOutput, onStart: stdin => stdin.end() } })
+        if (compilation.exitCode !== 0 || compilation.timedOut || compilation.outputLimited || hooks.signal.aborted) {
+          return { compilation, entryStatus: 'NOT_CHECKED' as const, execution: null }
+        }
+        // Inspect the compiled class without initializing it or invoking Student code.
+        // The helper itself still runs inside the same bounded Java container.
+        const checker = `import java.lang.reflect.*;
+public class OriginEntryCheck {
+  public static void main(String[] args) {
+    try {
+      Class<?> type = Class.forName(args[0], false, ClassLoader.getSystemClassLoader());
+      if (type.isInterface()) { System.out.print("NO_MAIN"); return; }
+      Method method = type.getMethod("main", String[].class);
+      int flags = method.getModifiers();
+      System.out.print(Modifier.isPublic(flags) && Modifier.isStatic(flags) && method.getReturnType() == void.class ? "VALID" : "NO_MAIN");
+    } catch (ClassNotFoundException e) { System.out.print("NOT_FOUND"); }
+      catch (NoSuchMethodException e) { System.out.print("NO_MAIN"); }
+      catch (LinkageError e) { System.out.print("INVALID_CLASS"); }
+  }
+}`
+        await writeFile(path.join(checkRoot, 'OriginEntryCheck.java'), checker, { encoding: 'utf8', flag: 'wx' })
+        const helperCompilation = await runProcess({ container: config.container, executable: config.javacExecutable,
+          args: ['--release', String(config.release), '-encoding', 'UTF-8', '-d', checkClasses, path.join(checkRoot, 'OriginEntryCheck.java')],
+          cwd: directory, timeoutMs: config.compileTimeoutMs, outputLimitBytes: 1024,
+          interactive: { signal: hooks.signal, onStart: stdin => stdin.end() } })
+        if (helperCompilation.exitCode !== 0 || helperCompilation.timedOut || helperCompilation.outputLimited || hooks.signal.aborted) {
+          throw new JavaInfrastructureError('JAVA_ENTRY_VALIDATOR_UNAVAILABLE')
+        }
+        const validation = await runProcess({ container: config.container, executable: config.javaExecutable,
+          args: ['-Xmx64m', '-Xss1m', '-XX:ActiveProcessorCount=1', '-cp', 'entry-check-classes:classes', 'OriginEntryCheck', input.mainClass],
+          cwd: directory, timeoutMs: config.testTimeoutMs, outputLimitBytes: 1024,
+          interactive: { signal: hooks.signal, onStart: stdin => stdin.end() } })
+        if (validation.exitCode !== 0 || validation.timedOut || validation.outputLimited || hooks.signal.aborted) {
+          throw new JavaInfrastructureError('JAVA_ENTRY_VALIDATOR_UNAVAILABLE')
+        }
+        const entryStatus = validation.stdout.trim()
+        if (!['VALID', 'NOT_FOUND', 'NO_MAIN', 'INVALID_CLASS'].includes(entryStatus)) {
+          throw new JavaInfrastructureError('JAVA_ENTRY_VALIDATOR_UNAVAILABLE')
+        }
+        if (entryStatus !== 'VALID') return { compilation, entryStatus, execution: null }
+        // The GUI path consumes the same compiled, validated project without
+        // invoking Student main in the console runner. The temporary workspace
+        // remains available only for the duration of this callback.
+        if (hooks.onPrepared) {
+          await hooks.onPrepared(classes)
+          return { compilation, entryStatus, execution: null }
+        }
+        await hooks.onPhase('RUNNING')
+        const execution = await runProcess({ container: config.container, executable: config.javaExecutable,
+          args: [`-Xmx${config.memoryLimitMb}m`, '-Xss1m', '-XX:ActiveProcessorCount=1', '-Dfile.encoding=UTF-8',
+            '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-cp', classes, input.mainClass],
+          cwd: directory, timeoutMs: hooks.timeoutMs ?? config.testTimeoutMs,
+          outputLimitBytes: config.outputLimitBytes - Buffer.byteLength(compilation.stdout + compilation.stderr), interactive: hooks })
+        return { compilation, entryStatus, execution }
       } finally {
         await rm(directory, { recursive: true, force: true })
       }

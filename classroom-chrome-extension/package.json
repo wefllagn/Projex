@@ -1,0 +1,7 @@
+{
+  "name": "origin-classroom-chrome-extension",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19.0" },
+  "scripts": { "test": "node --test" }
+}

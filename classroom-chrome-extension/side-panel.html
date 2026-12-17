@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Origin Java Submission Tester</title>
+  <link rel="stylesheet" href="side-panel.css">
+  <script type="module" src="side-panel.js"></script>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">O</div>
+      <div class="header-copy">
+        <p class="brand">Origin</p>
+        <h1>Java Submission Tester</h1>
+        <p class="header-caption">Test downloaded Java work safely.</p>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Dark</button>
+    </header>
+
+    <section class="connection-card" id="connection-card" aria-label="Local tester connection">
+      <div class="connection-topline">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <div class="connection-copy">
+          <strong>Local Origin tester</strong>
+          <p id="connection-status" role="status">Checking local tester connection…</p>
+        </div>
+      </div>
+      <div class="connection-actions">
+        <button id="connect" class="button button-secondary" type="button" hidden>Connect to local tester</button>
+        <button id="retry" class="button button-secondary" type="button" hidden>Retry connection</button>
+        <button id="disconnect" class="button button-text" type="button" hidden>Disconnect</button>
+      </div>
+      <p id="connection-error" class="notice notice-error" role="alert" hidden></p>
+      <details class="settings-details">
+        <summary>Tester settings</summary>
+        <label for="tester-origin">Tester address</label>
+        <input id="tester-origin" type="url" value="http://127.0.0.1:4317" spellcheck="false" autocomplete="off">
+      </details>
+    </section>
+
+    <section class="workflow-section" aria-labelledby="select-heading">
+      <div class="section-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 id="select-heading">Select submission</h2><p>Choose the Java work downloaded from Classroom.</p></div></div>
+      <label for="selection-mode">Submission type</label>
+      <select id="selection-mode"><option value="file">Java file</option><option value="project">Java project folder</option></select>
+      <div id="file-picker-area" class="picker-area">
+        <label for="java-file">Java source file</label>
+        <input id="java-file" type="file" accept=".java" aria-describedby="file-help">
+        <p id="file-help" class="help">One nonempty .java file, up to 100 KiB.</p>
+      </div>
+      <div id="project-picker-area" class="picker-area" hidden>
+        <label for="project-folder">Java project folder</label>
+        <input id="project-folder" type="file" webkitdirectory multiple aria-describedby="project-help">
+        <p id="project-help" class="help">Up to 32 Java files. Non-Java files are excluded.</p>
+      </div>
+      <p id="error" class="notice notice-error" role="alert" hidden></p>
+
+      <section id="result" class="selection-card" hidden aria-label="Selected Java work">
+        <p class="eyebrow">Selected work</p>
+        <dl class="selection-facts">
+          <div><dt id="filename-heading">Filename</dt><dd id="filename" class="selection-name"></dd></div>
+          <div><dt>Java source size</dt><dd id="size"></dd></div>
+          <div class="hash-fact"><dt id="sha-heading">SHA-256</dt><dd id="sha256" class="hash-value"></dd></div>
+        </dl>
+        <p id="project-excluded" class="help" hidden></p>
+        <p id="provenance" class="notice notice-provenance"></p>
+        <details class="source-details">
+          <summary id="source-heading">Read-only Java source</summary>
+          <pre id="source" aria-label="Selected Java source or project file list"></pre>
+        </details>
+      </section>
+    </section>
+
+    <section class="workflow-section" aria-labelledby="configure-heading">
+      <div class="section-heading"><span class="step-number" aria-hidden="true">2</span><div><h2 id="configure-heading">Configure test</h2><p>Choose how Origin should run the selected work.</p></div></div>
+      <div id="main-class-area" hidden>
+        <label for="main-class">Main class</label>
+        <input id="main-class" type="text" autocomplete="off" spellcheck="false" placeholder="Main or com.student.project.Main" aria-describedby="main-class-help">
+        <p id="main-class-help" class="help">Enter the exact class to run. Origin does not choose one automatically.</p>
+      </div>
+      <div id="run-mode-area" hidden>
+        <label for="run-mode">Run mode</label>
+        <select id="run-mode"><option value="console">Console</option><option value="gui">GUI (Swing/AWT)</option></select>
+        <div class="mode-description">
+          <p><strong>Console</strong> uses text input and output.</p>
+          <p><strong>GUI</strong> opens an isolated interactive Origin viewer.</p>
+        </div>
+      </div>
+      <div id="stdin-area" class="stdin-area">
+        <label for="stdin">Standard input <span class="optional">Optional · Console</span></label>
+        <textarea id="stdin" rows="3" maxlength="20000" aria-describedby="stdin-help" placeholder="Input your program reads from the console"></textarea>
+        <p id="stdin-help" class="help">Up to 20,000 UTF-8 bytes. Include line breaks when needed.</p>
+      </div>
+    </section>
+
+    <section class="workflow-section run-section" aria-labelledby="run-heading">
+      <div class="section-heading"><span class="step-number" aria-hidden="true">3</span><div><h2 id="run-heading">Run safely</h2><p>Origin uses an isolated Java container. This does not submit, grade, or save Student work.</p></div></div>
+      <button id="run" class="button button-primary" type="button" disabled>Compile &amp; Run</button>
+      <p id="run-status" class="operation-status" role="status" aria-live="polite"></p>
+      <p id="run-error" class="notice notice-error" role="alert" hidden></p>
+      <div id="gui-session-card" class="session-card" hidden>
+        <div><p class="eyebrow">Isolated viewer</p><p id="gui-status" role="status" aria-live="polite" hidden></p></div>
+        <button id="stop-gui" class="button button-secondary" type="button" hidden>Stop GUI session</button>
+      </div>
+    </section>
+
+    <section id="execution" class="workflow-section result-section" hidden aria-label="Java tester result">
+      <div class="section-heading"><span class="step-number" aria-hidden="true">4</span><div><h2 id="execution-heading">Result for the selected file</h2><p>Review the compiler and program evidence below.</p></div></div>
+      <dl class="result-overview">
+        <div><dt>Compilation</dt><dd id="compile-status" class="result-status"></dd></div>
+        <div id="entry-result" hidden><dt id="entry-label">Main class</dt><dd id="entry-status" class="result-status"></dd></div>
+        <div><dt>Runtime</dt><dd id="runtime-status" class="result-status"></dd></div>
+      </dl>
+      <div class="output-section"><h3>Compiler diagnostics</h3><pre id="compiler-diagnostics"></pre></div>
+      <div class="output-section"><h3>Standard output</h3><pre id="stdout"></pre></div>
+      <div class="output-section"><h3>Standard error</h3><pre id="stderr"></pre></div>
+    </section>
+  </main>
+</body>
+</html>
