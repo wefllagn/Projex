@@ -229,7 +229,7 @@ export default function OriginLogin({ role, login }) {
         </section>
       </main>
       <footer className="origin-auth-footer">
-        <span>Partnered With Saint Louis University</span>
+        <span>Saint Louis University · SAMCIS</span>
         <span>Computing &amp; Information Technology Department</span>
       </footer>
     </div>

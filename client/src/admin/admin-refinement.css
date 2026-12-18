@@ -61,9 +61,9 @@
 .admin-app-shell .admin-action-menu { position: relative; }
 .admin-app-shell .admin-action-menu summary { display: flex; align-items: center; justify-content: center; gap: 10px; list-style: none; cursor: pointer; }
 .admin-app-shell .admin-action-menu summary::-webkit-details-marker { display: none; }
-.admin-app-shell .admin-action-menu > div { position: absolute; z-index: 12; right: 0; top: calc(100% + 6px); display: grid; min-width: 180px; padding: 6px; background: white; border: 1px solid var(--origin-border, #dce6f4); border-radius: 8px; box-shadow: 0 8px 24px #1223501a; }
+.admin-app-shell .admin-action-menu > div { position: absolute; z-index: 12; right: 0; top: calc(100% + 6px); display: grid; min-width: 180px; padding: 6px; background: var(--origin-surface, #ffffff); border: 1px solid var(--origin-border, #dce6f4); border-radius: 8px; box-shadow: 0 8px 24px #1223501a; }
 .admin-app-shell .admin-action-menu:not([open]) > div { display: none; }
-.admin-app-shell .admin-action-menu button { text-align: left; padding: 12px; border: 0; border-radius: 5px; color: var(--origin-ink, #122350); background: white; font: inherit; cursor: pointer; }
+.admin-app-shell .admin-action-menu button { text-align: left; padding: 12px; border: 0; border-radius: 5px; color: var(--origin-ink, #122350); background: var(--origin-surface, #ffffff); font: inherit; cursor: pointer; }
 .admin-app-shell .admin-action-menu button:hover { background: var(--origin-raised, #eaf1ff); }
 .admin-app-shell .admin-dialog { border-radius: 14px; padding: 24px; }
 .admin-app-shell .admin-dialog input[type=file] { max-width: 100%; }

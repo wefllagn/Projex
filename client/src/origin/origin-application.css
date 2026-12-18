@@ -1,20 +1,26 @@
 /* Origin's public identity, reduced to a calm working surface. Tokens live on
    the document while authenticated so portalled menus and dialogs share them. */
 :root[data-origin-appearance] {
-  --origin-ground: #eaf0f5;
-  --origin-surface: #fbfcfe;
-  --origin-raised: #e4ecf3;
-  --origin-ink: #243544;
-  --origin-muted: #40586d;
+  --origin-navy: #102B5C;
+  --origin-navy-hover: #173B75;
+  --origin-navy-active: #0A1D40;
+  --origin-gold: #F2C94C;
+  --origin-gold-ink: #866000;
+  --origin-ground: #F6F8FC;
+  --origin-surface: #FFFFFF;
+  --origin-raised: #EDF2F8;
+  --origin-ink: #19283A;
+  --origin-muted: #45566D;
   --origin-faint: #4c6479;
-  --origin-border: #acbfce;
-  --origin-control: #7893a9;
-  --origin-metal: linear-gradient(135deg, #ffffffeb, #d9e3ec 64%, #c7d6e2);
+  --origin-border: #AAB9CA;
+  --origin-control: #7A8FA8;
+  --origin-metal: linear-gradient(135deg, #ffffffeb, #E6EDF5 64%, #D7E1EC);
   --origin-edge-light: #ffffffc9;
   --origin-shadow: #47647b25;
-  --origin-horizon: #6fa3ce;
-  --origin-accent: #2468a8;
-  --origin-accent-soft: #eaf2fa;
+  --origin-horizon: #173B75;
+  --origin-accent: var(--origin-navy);
+  --origin-accent-soft: #E8EEF7;
+  --origin-focus: var(--origin-gold-ink);
   --origin-positive: #287549;
   --origin-positive-soft: #edf7f0;
   --origin-negative: #b13b48;
@@ -28,31 +34,32 @@
   --px-surface: var(--origin-surface);
   --px-subtle: var(--origin-raised);
   --px-border: var(--origin-border);
-  --px-focus: var(--origin-accent);
+  --px-focus: var(--origin-focus);
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
   --text: var(--origin-ink);
   --page: var(--origin-ground);
   --muted: var(--origin-muted);
   --border: var(--origin-border);
-  --focus: var(--origin-accent);
+  --focus: var(--origin-focus);
   color-scheme: light;
   background: var(--origin-ground);
 }
 :root[data-origin-appearance='dark'] {
-  --origin-ground: #070e14;
-  --origin-surface: #0d1822;
-  --origin-raised: #162432;
-  --origin-ink: #eef2f7;
-  --origin-muted: #a4b6c6;
+  --origin-ground: #0D1728;
+  --origin-surface: #14243A;
+  --origin-raised: #20334D;
+  --origin-ink: #F3F6FC;
+  --origin-muted: #B9C7D9;
   --origin-faint: #8ea5b9;
-  --origin-border: #6b879c40;
-  --origin-control: #52697d;
-  --origin-metal: linear-gradient(135deg, #384754b3, #172735 40%, #0d1925 78%, #243d50);
+  --origin-border: #49617D;
+  --origin-control: #7189A5;
+  --origin-metal: linear-gradient(135deg, #2C4260, #1A2C45 40%, #14243A 78%, #263D5A);
   --origin-edge-light: #d2e4ed38;
   --origin-shadow: #00000045;
-  --origin-horizon: #a8d4ff;
-  --origin-accent: #79b8f4;
-  --origin-accent-soft: #213447;
+  --origin-horizon: #F2C94C;
+  --origin-accent: var(--origin-gold);
+  --origin-accent-soft: #33405A;
+  --origin-focus: var(--origin-gold);
   --origin-positive: #82c99d;
   --origin-positive-soft: #20392a;
   --origin-negative: #f09aa4;
@@ -104,14 +111,14 @@
 .origin-application :is(.student-class-tabs,.group-repo-tabs,.student-submission-tabs) { border-color: var(--origin-border); }
 .origin-application :is(.student-class-tabs,.group-repo-tabs) a { color: var(--origin-muted); background: transparent; font-weight: 500; }
 .origin-application :is(.student-class-tabs,.group-repo-tabs) a:is(.is-active,.active,[aria-current='page']) { color: var(--origin-ink); border-color: var(--origin-ink); background: transparent; }
-.origin-application :is(.student-primary-action,.student-submit-code,.student-assignment-action,.activity-code-button), :root[data-origin-appearance] .projex-dialog .student-primary-action { background: #253e56; border-color: #253e56; color: #fff; box-shadow: none; border-radius: 7px; font-weight: 600; }
-:root[data-origin-appearance='dark'] .origin-application :is(.student-primary-action,.student-submit-code,.student-assignment-action,.activity-code-button), :root[data-origin-appearance='dark'] .projex-dialog .student-primary-action { background: #c8d9e7; border-color: #c8d9e7; color: #18232d; }
+.origin-application :is(.student-primary-action,.student-submit-code,.student-assignment-action,.activity-code-button), :root[data-origin-appearance] .projex-dialog .student-primary-action { background: var(--origin-navy); border-color: var(--origin-navy); color: #fff; box-shadow: none; border-radius: 7px; font-weight: 600; }
+:root[data-origin-appearance='dark'] .origin-application :is(.student-primary-action,.student-submit-code,.student-assignment-action,.activity-code-button), :root[data-origin-appearance='dark'] .projex-dialog .student-primary-action { background: var(--origin-gold); border-color: var(--origin-gold); color: var(--origin-navy-active); }
 .origin-application :is(.student-outline-action,.student-primary-action,.student-assignment-action) { min-height: 38px; font-size: 13px; padding: 8px 14px; }
 .origin-application .student-outline-action { background: var(--origin-surface); border: 1px solid var(--origin-control); color: var(--origin-ink); box-shadow: none; border-radius: 7px; }
 .origin-application button:hover:not(:disabled) { filter: none; }
 .origin-application :is(input,select,textarea), :root[data-origin-appearance] .projex-dialog :is(input,select,textarea) { color: var(--origin-ink); border-color: var(--origin-control); background-color: var(--origin-surface); border-radius: 6px; }
 .origin-application :is(input,textarea)::placeholder { color: var(--origin-faint); }
-.origin-application :is(button,a,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid var(--origin-accent); outline-offset: 3px; }
+.origin-application :is(button,a,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid var(--origin-focus); outline-offset: 3px; }
 .origin-application button:disabled { opacity: .6; }
 .origin-application :is(table,th,td) { border-color: var(--origin-border); font-variant-numeric: tabular-nums; }
 .origin-application th { background: var(--origin-surface); color: var(--origin-muted); font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; }

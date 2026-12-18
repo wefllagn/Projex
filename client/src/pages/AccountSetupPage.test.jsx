@@ -22,6 +22,22 @@ function renderPage(completeAccountSetup = vi.fn().mockResolvedValue({ data: { s
 }
 
 describe('account setup', () => {
+  it('shows Origin and institutional identity without the legacy Projex logo', () => {
+    const { container } = renderPage()
+    expect(screen.getByText('Origin')).toBeInTheDocument()
+    expect(screen.getByText('Saint Louis University · SAMCIS')).toBeInTheDocument()
+    expect(container.querySelector('img[src*="projex-login-logo"]')).not.toBeInTheDocument()
+  })
+
+  it('uses the saved appearance without changing account setup controls', () => {
+    localStorage.setItem('origin-public-theme', 'light')
+    window.history.replaceState(null, '', `/account-setup#token=${syntheticToken}`)
+    const { container } = renderPage()
+    expect(container.querySelector('.origin-account-setup')).toHaveAttribute('data-theme', 'light')
+    expect(screen.getByLabelText('New password')).toBeInTheDocument()
+    localStorage.removeItem('origin-public-theme')
+  })
+
   it('explains expired, replaced and consumed recovery links without retaining password fields', async () => {
     window.history.replaceState(null, '', `/password-recovery#token=${syntheticToken}`)
     const post = vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError({ status: 400, code: 'RECOVERY_TOKEN_INVALID', message: 'Invalid recovery link.' }))

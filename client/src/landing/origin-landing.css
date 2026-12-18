@@ -1,5 +1,5 @@
 .origin-landing {
-  --origin-blue: #3e91ff;
+  --origin-blue: #F2C94C;
   --origin-copy: #bac4d0;
   --origin-edge: #263746;
   --origin-ambient: 1;
@@ -7,7 +7,7 @@
   --origin-aluminum: #aebbc7;
   --origin-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   color: #f0f2f6;
-  background: #050c11;
+  background: #0D1728;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
   font-size: 16px;
@@ -32,7 +32,7 @@
   cursor: pointer;
 }
 .origin-landing :is(a, button, [tabindex]):focus-visible {
-  outline: 2px solid #b4d8ff;
+  outline: 2px solid #F2C94C;
   outline-offset: 5px;
 }
 .origin-landing :is(h1, h2, h3, p) {

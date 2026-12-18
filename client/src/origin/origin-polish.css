@@ -36,8 +36,8 @@
 .origin-application .origin-identity-badge { outline: 1px solid var(--origin-control); outline-offset: -1px; }
 .origin-application :is(.student-segmented-tabs,.academic-todo-tabs) :is(a,button):is(.is-active,.active,[aria-selected='true']) { box-shadow: inset 0 1px 0 var(--origin-edge-light),0 1px 3px var(--origin-shadow); }
 .origin-landing .origin-button { transition: background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,color 150ms ease; }
-.origin-landing :is(button,a,input,textarea):focus-visible { outline: 2px solid #79b8f4; outline-offset: 3px; }
-.origin-landing[data-theme='light'] :is(button,a,input,textarea):focus-visible { outline-color: #2468a8; }
+.origin-landing :is(button,a,input,textarea):focus-visible { outline: 2px solid #F2C94C; outline-offset: 3px; }
+.origin-landing[data-theme='light'] :is(button,a,input,textarea):focus-visible { outline-color: #866000; }
 @media (prefers-reduced-motion: reduce) { .origin-landing * { transition: none !important; } }
 .origin-application .academic-repository-row { transition: background-color 150ms ease,box-shadow 150ms ease; }
 .origin-application .academic-repository-row:has(a:hover), .origin-application .academic-repository-row:focus-within { background: var(--origin-hover); box-shadow: inset 0 1px 0 var(--origin-edge-light); }

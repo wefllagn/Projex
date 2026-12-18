@@ -30,6 +30,13 @@ function renderLogin({ component = <LoginPage />, login = vi.fn(), initialEntry 
 }
 
 describe('real login forms', () => {
+  it('identifies SLU and SAMCIS without partnership wording', () => {
+    renderLogin()
+    expect(screen.getByText('Saint Louis University · SAMCIS')).toBeInTheDocument()
+    expect(screen.queryByText(/Partnered With Saint Louis University/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Origin home' })).toBeInTheDocument()
+  })
+
   it('continues a successful login to the matching workspace', async () => {
     const login = vi.fn().mockResolvedValue({ role: 'STUDENT', status: 'ACTIVE' })
     renderLogin({ login })

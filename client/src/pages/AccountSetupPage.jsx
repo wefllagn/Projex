@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom'
 import { ApiError, apiClient, describeApiError } from '../api/api-client.js'
 import { useAuth } from '../auth/auth-context.js'
 import { consumeSetupToken } from './account-setup-token.js'
+import { Brand } from '../origin/OriginPrimitives.jsx'
+import { useOriginTheme } from '../origin/use-origin-theme.js'
+import './origin-account-setup.css'
 
 function passwordPolicyError(password) {
   if (password.length < 10) return 'Use at least 10 characters.'
@@ -16,6 +19,7 @@ function passwordPolicyError(password) {
 
 export default function AccountSetupPage({ recovery = false }) {
   const auth = useAuth()
+  const { theme } = useOriginTheme()
   const tokenRef = useRef('')
   const cleanupTimerRef = useRef(null)
   const [password, setPassword] = useState('')
@@ -81,9 +85,9 @@ export default function AccountSetupPage({ recovery = false }) {
   }
 
   return (
-    <main className="student-login-page">
+    <main className="student-login-page origin-account-setup" data-theme={theme}>
       <section className="student-login-stage" aria-label={recovery ? 'Origin password recovery' : 'Origin account setup'}>
-        <img className="student-login-logo" src="/assets/brand/projex-login-logo.png" alt="Origin by Saint Louis University" />
+        <div className="student-login-logo origin-account-identity"><Brand /><small>Saint Louis University · SAMCIS</small></div>
         <form className="student-login-card account-setup-card" onSubmit={submit}>
           <div>
             <h1>{recovery ? 'Reset your password' : 'Set up your account'}</h1>

@@ -19,7 +19,7 @@ export default function OriginApplication({ role, children }) {
     <a className="origin-app-skip" href="#origin-main">Skip to workspace</a>
     <header className="origin-app-bar">
       <div className="origin-app-context"><Icon name={role.id === 'admin' ? 'chart' : 'branch'} /><span>{scope}</span><span aria-hidden="true">/</span><strong>{role.label.replace(' View', '')}</strong></div>
-      <div className="origin-app-utilities"><span>Saint Louis University</span><ThemeControl theme={theme} onToggle={toggleTheme} /></div>
+      <div className="origin-app-utilities"><span>Saint Louis University · SAMCIS</span><ThemeControl theme={theme} onToggle={toggleTheme} /></div>
     </header>
     {children}
   </div>

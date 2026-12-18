@@ -257,7 +257,7 @@ export default function OriginLandingPage() {
             aria-labelledby="origin-hero-title"
           >
             <div className="origin-hero-copy">
-              <p className="origin-eyebrow">A new space for programming</p>
+              <p className="origin-eyebrow">Saint Louis University · SAMCIS</p>
               <h1 id="origin-hero-title">
                 Every idea
                 <br />

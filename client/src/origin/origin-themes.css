@@ -446,3 +446,17 @@
     gap: 8px;
   }
 }
+
+/* Institutional colors preserve the existing public page structure. */
+.origin-landing[data-theme='light'] { background: #F6F8FC; color: #19283A; }
+.origin-landing[data-theme='dark'] { background: #0D1728; color: #F3F6FC; }
+.origin-landing[data-theme='light'] :is(h1, h2, h3) { color: #19283A; }
+.origin-landing[data-theme='dark'] :is(h1, h2, h3) { color: #F3F6FC; }
+.origin-landing[data-theme='light'] .origin-eyebrow { color: #866000; }
+.origin-landing[data-theme='dark'] .origin-eyebrow { color: #F2C94C; }
+.origin-landing[data-theme='light'] :is(a, button, [tabindex]):focus-visible { outline-color: #866000; }
+.origin-landing[data-theme='dark'] :is(a, button, [tabindex]):focus-visible { outline-color: #F2C94C; }
+.origin-landing[data-theme='light'] :is(.origin-hero-actions > .origin-button, .origin-auth-submit) { background: #102B5C; border-color: #102B5C; color: #FFFFFF; }
+.origin-landing[data-theme='light'] :is(.origin-hero-actions > .origin-button, .origin-auth-submit):hover { background: #173B75; border-color: #173B75; color: #FFFFFF; }
+.origin-landing[data-theme='dark'] :is(.origin-hero-actions > .origin-button, .origin-auth-submit) { background: #F2C94C; border-color: #F2C94C; color: #0A1D40; }
+.origin-landing[data-theme='dark'] :is(.origin-hero-actions > .origin-button, .origin-auth-submit):hover { background: #FFE083; border-color: #FFE083; color: #0A1D40; }

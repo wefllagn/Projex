@@ -28,6 +28,12 @@ function renderLanding() {
 }
 
 describe('Origin public landing page', () => {
+  it('keeps Origin primary with the approved institutional identity', () => {
+    renderLanding()
+    expect(screen.getAllByRole('link', { name: 'Origin home' })).toHaveLength(2)
+    expect(screen.getByText('Saint Louis University · SAMCIS')).toBeInTheDocument()
+  })
+
   it('supports arrow-key tab navigation and keeps focus with the selected panel', async () => {
     renderLanding()
     const user = userEvent.setup()

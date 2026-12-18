@@ -1,0 +1,57 @@
+.origin-account-setup {
+  --origin-ground: #F6F8FC;
+  --origin-surface: #FFFFFF;
+  --origin-raised: #EDF2F8;
+  --origin-ink: #19283A;
+  --origin-muted: #45566D;
+  --origin-control: #7A8FA8;
+  --origin-navy: #102B5C;
+  --origin-gold: #F2C94C;
+  color: var(--origin-ink);
+  background: var(--origin-ground);
+  color-scheme: light;
+}
+
+.origin-account-setup[data-theme='dark'] {
+  --origin-ground: #0D1728;
+  --origin-surface: #14243A;
+  --origin-raised: #20334D;
+  --origin-ink: #F3F6FC;
+  --origin-muted: #B9C7D9;
+  --origin-control: #7189A5;
+  color-scheme: dark;
+}
+
+.origin-account-setup .origin-account-identity {
+  width: min(390px, 100%) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 0 8px !important;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--origin-ink);
+}
+
+.origin-account-identity .origin-brand { color: #223443; }
+.origin-account-setup[data-theme='dark'] .origin-account-identity .origin-brand { color: #f3f5f9; }
+.origin-account-identity small { color: var(--origin-muted); font-size: 12px; font-weight: 600; }
+.origin-account-setup .student-login-card { background: var(--origin-surface); border-color: var(--origin-control); }
+.origin-account-setup .student-login-field > span { background: var(--origin-surface); }
+.origin-account-setup .student-login-field input { background: var(--origin-surface); color: var(--origin-ink); border-color: var(--origin-control); }
+.origin-account-setup .student-login-button { background: var(--origin-navy); color: #FFFFFF; border-color: var(--origin-navy); }
+.origin-account-setup .student-login-button:hover { background: #173B75; color: #FFFFFF; }
+.origin-account-setup :is(button, a, input):focus-visible { outline: 3px solid #866000; outline-offset: 3px; }
+.origin-account-setup[data-theme='dark'] :is(button, a, input):focus-visible { outline-color: var(--origin-gold); }
+.origin-account-setup[data-theme='dark'] .student-login-card { box-shadow: 0 18px 48px #0005; }
+.origin-account-setup[data-theme='dark'] .student-login-info { background: var(--origin-raised); }
+.origin-account-setup[data-theme='dark'] .student-login-info__copy :is(h2, p) { color: var(--origin-ink); }
+.origin-account-setup[data-theme='dark']::after { opacity: .08; }
+
+@media (max-width: 720px) {
+  .origin-account-setup .student-login-stage { width: 100%; grid-template-columns: minmax(0, 1fr); }
+  .origin-account-setup :is(.student-login-card, .student-login-info) { min-width: 0; width: 100%; }
+  .origin-account-setup .student-login-card { padding: 32px 24px; }
+  .origin-account-setup .student-login-card :is(h1, p, .auth-form-message) { overflow-wrap: anywhere; }
+}
